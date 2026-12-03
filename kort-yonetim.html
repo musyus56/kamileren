@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3326" />
+  <title>Yönetim Paneli</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-page">
+  <div id="page-loader"><div class="ball-loader"><span></span></div></div>
+
+  <!-- Sol menü -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark" data-icon="ball" data-icon-size="22"></div>
+      <div class="brand-text"><strong data-club-name>Tenis Kulübü</strong><small>Yönetim Paneli</small></div>
+    </div>
+    <nav class="nav" aria-label="Yönetim menüsü">
+      <p class="nav-label">Genel</p>
+      <a href="#dashboard" data-nav="dashboard" data-icon="dashboard">Genel Bakış</a>
+      <a href="#courts" data-nav="courts" data-icon="court">Kort Yönetimi</a>
+      <a href="#requests" data-nav="requests" data-icon="mail">Rezervasyon Talepleri <span class="nav-count is-alert" id="nav-req-count" hidden>0</span></a>
+      <a href="#lessons" data-nav="lessons" data-icon="lesson">Ders Programı</a>
+      <p class="nav-label">Kulüp</p>
+      <a href="#members" data-nav="members" data-icon="users">Üyeler <span class="nav-count" id="nav-member-count">0</span></a>
+      <a href="#history" data-nav="history" data-icon="history">Geçmiş Haftalar</a>
+      <a href="#settings" data-nav="settings" data-icon="settings">Ayarlar</a>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="week-pill"><span data-icon="calendar" data-icon-size="16"></span><span id="sb-week">—</span></div>
+    </div>
+  </aside>
+  <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+  <div class="admin-shell">
+    <!-- Üst bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="icon-btn menu-btn" id="menu-open" aria-label="Menüyü aç" aria-expanded="false" data-icon="menu"></button>
+        <div class="page-title">
+          <h1 id="view-title">Genel Bakış</h1>
+          <small class="muted" id="view-sub">—</small>
+        </div>
+        <span class="fb-chip" id="fb-chip" title="Veriler Firebase'e kaydediliyor"><i></i>Firebase bağlı</span>
+        <a href="#requests" class="icon-btn bell" id="bell" title="Rezervasyon talepleri" aria-label="Rezervasyon talepleri" data-icon="mail"><span class="bell-dot" id="bell-count" hidden>0</span></a>
+        <div class="user-chip">
+          <div class="avatar" id="u-avatar">?</div>
+          <div class="user-meta"><strong id="u-name">—</strong><small>Admin</small></div>
+          <button class="icon-btn" id="pw-btn" title="Şifremi değiştir" aria-label="Şifremi değiştir" data-icon="key"></button>
+        <button class="icon-btn" id="logout-btn" title="Çıkış yap" aria-label="Çıkış yap" data-icon="logout"></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- GENEL BAKIŞ -->
+      <section class="view" data-view="dashboard">
+        <a href="#requests" class="req-banner" id="req-banner" hidden></a>
+        <div class="stat-grid" id="stat-grid"></div>
+        <div class="grid-dash">
+          <div class="card" id="occ-card"></div>
+          <div class="card" id="today-card"></div>
+        </div>
+        <div class="card" id="daily-card"></div>
+      </section>
+
+      <!-- KORT YÖNETİMİ -->
+      <section class="view" data-view="courts" hidden>
+        <div class="card">
+          <div class="court-toolbar">
+            <div class="seg" role="tablist" aria-label="Kort seçimi">
+              <button class="seg-btn is-active" data-admin-court="1">Kort 1</button>
+              <button class="seg-btn" data-admin-court="2">Kort 2</button>
+            </div>
+            <div class="brush-bar" role="group" aria-label="Hızlı düzenleme">
+              <span class="brush-label" data-icon="brush" data-icon-size="16">Mod</span>
+              <button class="brush is-active" data-brush="edit">Düzenle</button>
+              <button class="brush b-bos" data-brush="bos">BOŞ</button>
+              <button class="brush b-dolu" data-brush="dolu">DOLU</button>
+              <button class="brush b-ders" data-brush="ders">DERS</button>
+              <button class="brush b-reset" data-brush="reset" title="Ders programına göre varsayılan">Varsayılan</button>
+            </div>
+          </div>
+          <p class="hint muted" id="brush-hint">Bir saate tıklayarak durumunu değiştirin. Hızlı mod için yukarıdan BOŞ / DOLU / DERS seçip hücrelere dokunun.</p>
+          <div id="admin-court-table"></div>
+          <ul class="legend legend-admin">
+            <li><span class="dot st-bos"></span>Boş</li>
+            <li><span class="dot st-dolu"></span>Dolu</li>
+            <li><span class="dot st-ders"></span>Ders</li>
+            <li><span class="dot st-bekle"></span>Onay bekleyen talep</li>
+            <li><i class="flag static"></i>Bu hafta ders programının üzerine yazıldı</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- REZERVASYON TALEPLERİ -->
+      <section class="view" data-view="requests" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div class="seg seg-sm" role="tablist" aria-label="Talep filtresi">
+              <button class="seg-btn is-active" data-rq-filter="pending">Bekleyen <span class="seg-count" id="rq-pending-n">0</span></button>
+              <button class="seg-btn" data-rq-filter="done">Sonuçlanan</button>
+              <button class="seg-btn" data-rq-filter="all">Tümü</button>
+            </div>
+            <button class="btn btn-ghost" id="notif-btn" data-icon="alert" data-icon-size="18">Masaüstü bildirimlerini aç</button>
+          </div>
+          <div id="request-list"></div>
+        </div>
+      </section>
+
+      <!-- DERS PROGRAMI -->
+      <section class="view" data-view="lessons" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Haftalık tekrar eden dersler</h2>
+              <p class="muted">Bu saatler her hafta otomatik olarak DERS olarak bloke edilir ve haftalık sıfırlamadan etkilenmez.</p>
+            </div>
+            <button class="btn btn-primary" id="add-lesson-btn" data-icon="plus" data-icon-size="18">Ders Ekle</button>
+          </div>
+          <div id="lesson-list"></div>
+        </div>
+      </section>
+
+      <!-- ÜYELER -->
+      <section class="view" data-view="members" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div class="search-box"><span data-icon="search" data-icon-size="18"></span><input type="search" id="member-search" placeholder="Ad, e-posta veya telefon ara…" /></div>
+            <div class="head-actions">
+              <select id="member-filter" class="select-sm" aria-label="Filtre">
+                <option value="all">Tümü</option>
+                <option value="active">Aktif</option>
+                <option value="disabled">Devre dışı</option>
+                <option value="admin">Adminler</option>
+              </select>
+              <button class="btn btn-primary" id="add-member-btn" data-icon="plus" data-icon-size="18">Yeni Üye</button>
+            </div>
+          </div>
+          <div id="member-table"></div>
+        </div>
+      </section>
+
+      <!-- GEÇMİŞ -->
+      <section class="view" data-view="history" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Arşivlenmiş haftalar</h2>
+              <p class="muted">Her pazar 23:59'da biten hafta, o haftanın ders programıyla birlikte burada saklanır.</p>
+            </div>
+          </div>
+          <div id="history-list"></div>
+        </div>
+      </section>
+
+      <!-- AYARLAR -->
+      <section class="view" data-view="settings" hidden>
+        <div class="grid-settings">
+          <form class="card" id="settings-form" novalidate>
+            <div class="card-head"><h2>Kulüp bilgileri ve çalışma saatleri</h2></div>
+            <label class="field"><span>Kulüp adı</span><input type="text" id="st-name" maxlength="60" required /></label>
+            <label class="field"><span>Rezervasyon telefonu</span><input type="tel" id="st-phone" maxlength="30" placeholder="0 (216) 000 00 00" /></label>
+            <div class="grid-2">
+              <label class="field"><span>Açılış saati</span><select id="st-start"></select></label>
+              <label class="field"><span>Kapanış saati</span><select id="st-end"></select></label>
+            </div>
+            <label class="field"><span>Saklanacak geçmiş hafta sayısı <small class="muted">(0 = sınırsız)</small></span><input type="number" id="st-history" min="0" max="520" step="1" /></label>
+            <div class="form-actions"><button class="btn btn-primary" type="submit" id="settings-save" data-busy="Kaydediliyor…">Kaydet</button></div>
+          </form>
+
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><h2>Haftalık sıfırlama</h2></div>
+              <div class="kv">
+                <div><span>Aktif hafta</span><strong id="st-week">—</strong></div>
+                <div><span>Son sıfırlama</span><strong id="st-last-reset">—</strong></div>
+                <div><span>Otomatik sıfırlama</span><strong>Her pazar 23:59 (Türkiye)</strong></div>
+              </div>
+              <p class="muted small">Sıfırlamada bu haftanın DOLU / elle girilmiş kayıtları geçmişe arşivlenip temizlenir; tekrarlayan ders programı korunur.</p>
+              <button class="btn btn-outline-danger" id="reset-week-btn" data-icon="refresh" data-icon-size="18">Bu haftayı şimdi temizle</button>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Yedekleme</h2></div>
+              <p class="muted small">Veriler Firebase'de saklanır ve her cihazdan aynı görünür. Yedek dosyası ayarları, ders programını ve takvimi içerir; eski yerel sürümün yedeğini de buradan yükleyebilirsiniz. Üye hesapları yedekten geri yüklenmez.</p>
+              <div class="btn-row">
+                <button class="btn btn-ghost" id="export-btn" data-icon="download" data-icon-size="18">Yedeği İndir</button>
+                <label class="btn btn-ghost" data-icon="upload" data-icon-size="18">Yedeği Yükle<input type="file" id="import-file" accept="application/json,.json" hidden /></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

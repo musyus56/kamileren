@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#06231a" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Yönetici Girişi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="admin-login-page">
+  <div id="page-loader"><div class="ball-loader"><span></span></div></div>
+
+  <svg class="al-court" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect x="40" y="40" width="560" height="320" rx="4" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    <line x1="40" y1="80" x2="600" y2="80" stroke="currentColor" stroke-width="1.6"/>
+    <line x1="40" y1="320" x2="600" y2="320" stroke="currentColor" stroke-width="1.6"/>
+    <line x1="190" y1="80" x2="190" y2="320" stroke="currentColor" stroke-width="1.6"/>
+    <line x1="450" y1="80" x2="450" y2="320" stroke="currentColor" stroke-width="1.6"/>
+    <line x1="190" y1="200" x2="450" y2="200" stroke="currentColor" stroke-width="1.6"/>
+    <line x1="320" y1="20" x2="320" y2="380" stroke="currentColor" stroke-width="4" stroke-dasharray="2 6"/>
+  </svg>
+
+  <main class="al-shell">
+    <div class="al-brand">
+      <div class="brand-mark" data-icon="shield" data-icon-size="24"></div>
+      <div class="brand-text"><strong data-club-name>Tenis Kulübü</strong><small>Yönetim Paneli</small></div>
+    </div>
+
+    <!-- Yönetici girişi -->
+    <div class="al-card" id="login-view" hidden>
+      <div class="auth-card-head">
+        <div class="badge badge-dark">Yalnızca yetkili personel</div>
+        <h2>Yönetici Girişi</h2>
+        <p class="muted">Kort, ders programı, üye ve rezervasyon taleplerini yönetmek için giriş yapın.</p>
+      </div>
+      <div class="alert alert-error" id="login-error" hidden></div>
+      <form id="login-form" novalidate>
+        <label class="field">
+          <span>Yönetici e-postası</span>
+          <div class="input-ico"><i data-icon="mail" data-icon-size="18"></i><input type="email" id="email" autocomplete="username" required /></div>
+        </label>
+        <label class="field">
+          <span>Şifre</span>
+          <div class="input-ico">
+            <i data-icon="lock" data-icon-size="18"></i>
+            <input type="password" id="password" autocomplete="current-password" required />
+            <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Şifreyi göster" data-icon="eye" data-icon-size="18"></button>
+          </div>
+        </label>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" id="login-btn" data-busy="Doğrulanıyor…">Yönetim Paneline Gir</button>
+      </form>
+    </div>
+
+    <!-- İlk kurulum: sistemde hiç admin yoksa -->
+    <div class="al-card" id="setup-view" hidden>
+      <div class="auth-card-head">
+        <div class="badge badge-accent">İlk kurulum</div>
+        <h2>Yönetici hesabını oluşturun</h2>
+        <p class="muted">Sistemde henüz hesap yok. Kulübü yönetecek ilk yönetici hesabını oluşturun. Bu ekran yalnızca bir kez görünür.</p>
+      </div>
+      <div class="alert alert-error" id="setup-error" hidden></div>
+      <form id="setup-form" novalidate>
+        <label class="field"><span>Kulüp adı</span><input type="text" id="s-club" maxlength="60" placeholder="Örn. Yeşil Vadi Tenis Kulübü" required /></label>
+        <label class="field"><span>Kulüp telefonu <small class="muted">(üyelerin arayacağı numara)</small></span><input type="tel" id="s-phone" maxlength="30" placeholder="0 (216) 000 00 00" /></label>
+        <label class="field"><span>Ad Soyad</span><input type="text" id="s-name" maxlength="80" required /></label>
+        <label class="field"><span>E-posta</span><input type="email" id="s-email" autocomplete="username" required /></label>
+        <div class="grid-2">
+          <label class="field"><span>Şifre</span><input type="password" id="s-pass" autocomplete="new-password" minlength="6" required /></label>
+          <label class="field"><span>Şifre (tekrar)</span><input type="password" id="s-pass2" autocomplete="new-password" minlength="6" required /></label>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" id="setup-btn" data-busy="Oluşturuluyor…">Yönetici Hesabını Oluştur</button>
+      </form>
+    </div>
+
+    <a class="al-back" href="uye-giris.html">← Üye girişine dön</a>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+  TK.ready.then(function () {
+    "use strict";
+    const { DB } = TK;
+    UI.hydrateIcons();
+    DB.ensureCurrentWeek();
+
+    // Açık bir YÖNETİCİ oturumu varsa doğrudan panele geç
+    const existing = TKAuth.currentUser();
+    if (existing && existing.role === "admin") { location.replace("kort-yonetim.html"); return; }
+
+    const settings = DB.getSettings();
+    document.querySelectorAll("[data-club-name]").forEach(el => el.textContent = settings.clubName);
+    document.title = "Yönetici Girişi · " + settings.clubName;
+    const showErr = (el, msg) => { el.textContent = msg; el.hidden = !msg; };
+
+    if (!DB.hasAdmin()) document.getElementById("setup-view").hidden = false;
+    else document.getElementById("login-view").hidden = false;
+
+    if (new URLSearchParams(location.search).get("e") === "disabled") {
+      showErr(document.getElementById("login-error"), "Oturumunuz sonlandırıldı. Hesabınız devre dışı bırakılmış veya yetkiniz kaldırılmış olabilir.");
+    }
+
+    document.getElementById("pw-toggle").addEventListener("click", e => {
+      const i = document.getElementById("password");
+      i.type = i.type === "password" ? "text" : "password";
+      e.currentTarget.classList.toggle("is-on", i.type === "text");
+    });
+
+    document.getElementById("login-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      const email = document.getElementById("email").value;
+      const pass = document.getElementById("password").value;
+      if (!email || !pass) return showErr(errEl, "E-posta ve şifre alanlarını doldurun.");
+      UI.withBusy(document.getElementById("login-btn"), async () => {
+        try {
+          await TKAuth.login(email, pass, "admin");
+          location.replace("kort-yonetim.html");
+        } catch (err) { showErr(errEl, UI.errorMessage(err)); }
+      });
+    });
+
+    document.getElementById("setup-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const errEl = document.getElementById("setup-error");
+      const v = id => document.getElementById(id).value.trim();
+      if (!v("s-club") || !v("s-name")) return showErr(errEl, "Kulüp adı ve ad soyad zorunludur.");
+      if (document.getElementById("s-pass").value !== document.getElementById("s-pass2").value) return showErr(errEl, "Şifreler eşleşmiyor.");
+      UI.withBusy(document.getElementById("setup-btn"), async () => {
+        try {
+          if (DB.hasAdmin()) throw new Error("Bu sistemde zaten bir yönetici hesabı var. Sayfayı yenileyin.");
+          const user = await DB.createUser({ email: v("s-email"), password: document.getElementById("s-pass").value, displayName: v("s-name"), role: "admin" }, null);
+          DB.saveSettings({ clubName: v("s-club"), clubPhone: v("s-phone") });
+          await DB.flush();
+          UI.toast("Yönetici hesabı oluşturuldu.");
+          setTimeout(() => location.replace("kort-yonetim.html"), 500);
+        } catch (err) { showErr(errEl, UI.errorMessage(err)); }
+      });
+    });
+
+    UI.hideLoader();
+  });
+  </script>
+</body>
+</html>

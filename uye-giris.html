@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3326" />
+  <title>Üye Girişi · Kort Müsaitlik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-page">
+  <div id="page-loader"><div class="ball-loader"><span></span></div></div>
+
+  <main class="auth-shell">
+    <!-- Sol: marka paneli -->
+    <section class="auth-hero" aria-hidden="true">
+      <svg class="court-art" viewBox="0 0 400 640" preserveAspectRatio="xMidYMid slice">
+        <rect x="40" y="40" width="320" height="560" rx="4" fill="none" stroke="currentColor" stroke-width="3"/>
+        <line x1="80" y1="40" x2="80" y2="600" stroke="currentColor" stroke-width="2"/>
+        <line x1="320" y1="40" x2="320" y2="600" stroke="currentColor" stroke-width="2"/>
+        <line x1="80" y1="190" x2="320" y2="190" stroke="currentColor" stroke-width="2"/>
+        <line x1="80" y1="450" x2="320" y2="450" stroke="currentColor" stroke-width="2"/>
+        <line x1="200" y1="190" x2="200" y2="450" stroke="currentColor" stroke-width="2"/>
+        <line x1="20" y1="320" x2="380" y2="320" stroke="currentColor" stroke-width="5" stroke-dasharray="2 6"/>
+        <line x1="200" y1="40" x2="200" y2="52" stroke="currentColor" stroke-width="3"/>
+        <line x1="200" y1="588" x2="200" y2="600" stroke="currentColor" stroke-width="3"/>
+      </svg>
+      <div class="hero-ball"></div>
+      <div class="hero-content">
+        <div class="brand-row">
+          <div class="brand-mark" data-icon="ball" data-icon-size="26"></div>
+          <span class="brand-name" data-club-name>Tenis Kulübü</span>
+        </div>
+        <h1>Kortlar her an<br/><em>bir bakışta.</em></h1>
+        <p>Haftalık kort müsaitliği, ders programı ve üye yönetimi tek ekranda.</p>
+        <ul class="hero-legend">
+          <li><span class="dot st-bos"></span>Boş</li>
+          <li><span class="dot st-dolu"></span>Dolu</li>
+          <li><span class="dot st-ders"></span>Ders</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Sağ: giriş -->
+    <section class="auth-panel">
+      <div class="auth-card" id="login-view" hidden>
+        <div class="auth-card-head">
+          <div class="brand-mark mobile-only" data-icon="ball" data-icon-size="24"></div>
+          <div class="badge badge-soft">Üye Girişi</div>
+          <h2>Hoş geldiniz</h2>
+          <p class="muted">Kort müsaitliğini görmek ve rezervasyon talebi göndermek için giriş yapın.</p>
+        </div>
+
+        <div class="alert alert-error" id="login-error" hidden></div>
+
+        <form id="login-form" novalidate>
+          <label class="field">
+            <span>E-posta</span>
+            <div class="input-ico"><i data-icon="mail" data-icon-size="18"></i><input type="email" id="email" autocomplete="username" placeholder="ornek@eposta.com" required /></div>
+          </label>
+          <label class="field">
+            <span>Şifre</span>
+            <div class="input-ico">
+              <i data-icon="lock" data-icon-size="18"></i>
+              <input type="password" id="password" autocomplete="current-password" placeholder="••••••••" required />
+              <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Şifreyi göster" data-icon="eye" data-icon-size="18"></button>
+            </div>
+          </label>
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="login-btn" data-busy="Giriş yapılıyor…">Giriş Yap</button>
+        </form>
+        <p class="auth-foot muted">Şifrenizi unuttuysanız kulüp yönetimiyle iletişime geçin. Giriş yaptıktan sonra şifrenizi kendiniz değiştirebilirsiniz.</p>
+        <p class="auth-foot"><a href="index.html">← Kamil Eren Academy sitesine dön</a></p>
+      </div>
+
+      <!-- Sistem henüz kurulmamışsa -->
+      <div class="auth-card" id="not-ready" hidden>
+        <div class="auth-card-head">
+          <div class="brand-mark mobile-only" data-icon="ball" data-icon-size="24"></div>
+          <div class="badge badge-accent">Kurulum gerekli</div>
+          <h2>Sistem henüz hazır değil</h2>
+          <p class="muted">Kulüp yönetiminin ilk kurulumu tamamlaması gerekiyor. Kurulum yönetici giriş sayfasından yapılır.</p>
+        </div>
+        <a class="btn btn-primary btn-block btn-lg" href="admin-giris.html">Yönetici kurulumuna git</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+  TK.ready.then(function () {
+    "use strict";
+    const { DB } = TK;
+    UI.hydrateIcons();
+    DB.ensureCurrentWeek();
+
+    // Açık bir ÜYE oturumu varsa doğrudan panele geç (sayfa yenilemede oturum korunur)
+    const existing = TKAuth.currentUser();
+    if (existing && existing.role === "member") { location.replace("member.html"); return; }
+
+    const settings = DB.getSettings();
+    document.querySelectorAll("[data-club-name]").forEach(el => el.textContent = settings.clubName);
+    document.title = "Üye Girişi · " + settings.clubName;
+
+    const showErr = (el, msg) => { el.textContent = msg; el.hidden = !msg; };
+    if (!DB.hasAdmin()) { document.getElementById("not-ready").hidden = false; UI.hideLoader(); return; }
+    document.getElementById("login-view").hidden = false;
+
+    if (new URLSearchParams(location.search).get("e") === "disabled") {
+      showErr(document.getElementById("login-error"), "Oturumunuz sonlandırıldı. Hesabınız devre dışı bırakılmış veya silinmiş olabilir.");
+    }
+
+    document.getElementById("pw-toggle").addEventListener("click", e => {
+      const i = document.getElementById("password");
+      i.type = i.type === "password" ? "text" : "password";
+      e.currentTarget.classList.toggle("is-on", i.type === "text");
+    });
+
+    document.getElementById("login-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const errEl = document.getElementById("login-error");
+      const email = document.getElementById("email").value;
+      const pass = document.getElementById("password").value;
+      if (!email || !pass) return showErr(errEl, "E-posta ve şifre alanlarını doldurun.");
+      UI.withBusy(document.getElementById("login-btn"), async () => {
+        try {
+          await TKAuth.login(email, pass, "member");
+          location.replace("member.html");
+        } catch (err) { showErr(errEl, UI.errorMessage(err)); }
+      });
+    });
+
+    UI.hideLoader();
+  });
+  </script>
+</body>
+</html>

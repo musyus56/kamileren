@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3326" />
+  <title>Kort Müsaitlik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="member-page">
+  <div id="page-loader"><div class="ball-loader"><span></span></div></div>
+
+  <header class="topbar topbar-member">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-mark" data-icon="ball" data-icon-size="22"></div>
+        <div class="brand-text">
+          <strong data-club-name>Tenis Kulübü</strong>
+          <small>Kort Müsaitlik</small>
+        </div>
+      </div>
+      <div class="user-chip">
+        <div class="avatar" id="u-avatar">?</div>
+        <div class="user-meta"><strong id="u-name">—</strong><small>Üye</small></div>
+        <button class="icon-btn" id="pw-btn" title="Şifremi değiştir" aria-label="Şifremi değiştir" data-icon="key"></button>
+        <button class="icon-btn" id="logout-btn" title="Çıkış yap" aria-label="Çıkış yap" data-icon="logout"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="member-main">
+    <section class="member-hero">
+      <div>
+        <p class="eyebrow" data-icon="calendar" data-icon-size="16">Bu hafta</p>
+        <h1 id="week-range">—</h1>
+        <p class="muted">Boş bir saate dokunup <strong>Rezerve Et</strong> ile talep gönderin. Talebiniz yönetim onayladığında takvimde DOLU olarak görünür.</p>
+      </div>
+      <a class="call-card" id="call-card" href="#">
+        <span class="call-ico" data-icon="phone" data-icon-size="22"></span>
+        <span><small>Rezervasyon hattı</small><strong id="club-phone">—</strong></span>
+      </a>
+    </section>
+
+    <section class="card my-requests" id="my-requests" hidden></section>
+
+    <section class="summary-strip" id="summary-strip"></section>
+
+    <div class="toolbar">
+      <div class="seg seg-sm" role="tablist" aria-label="Kort seçimi">
+        <button class="seg-btn is-active" data-court="all">Tümü</button>
+        <button class="seg-btn" data-court="1">Kort 1</button>
+        <button class="seg-btn" data-court="2">Kort 2</button>
+      </div>
+      <ul class="legend">
+        <li><span class="dot st-bos"></span>Boş</li>
+        <li><span class="dot st-dolu"></span>Dolu</li>
+        <li><span class="dot st-ders"></span>Ders</li>
+        <li><span class="dot st-bekle"></span>Beklemede</li>
+      </ul>
+    </div>
+
+    <div id="courts"></div>
+
+    <p class="footnote muted"><span data-icon="info" data-icon-size="16"></span> Rezervasyon talepleri yönetimin onayıyla kesinleşir. Takvim her pazar 23:59'da yeni haftaya geçer.</p>
+  </main>
+
+  <script src="firebase-config.js"></script>
+  <script src="config.js"></script>
+  <script src="auth.js"></script>
+  <script src="member.js"></script>
+</body>
+</html>
