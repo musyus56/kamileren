@@ -77,6 +77,14 @@
   textarea{resize:vertical;min-height:84px}
 
   .imgfield{display:grid;gap:8px}
+  .check{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.95rem;cursor:pointer}
+  .check input{width:20px;height:20px;accent-color:var(--court)}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;padding:12px;border:2px solid var(--mist);border-radius:10px}
+  .btnrow .url{grid-column:1/-1}
+  select{width:100%;padding:10px 12px;border:2px solid var(--rule);border-radius:8px;background:#fff;font-size:1rem;font-weight:400}
+  input[type=number]{width:100%;padding:10px 12px;border:2px solid var(--rule);border-radius:8px;font-size:1rem;font-weight:400}
+  .slide-settings{display:flex;flex-wrap:wrap;gap:22px;align-items:end}
+  .slide-settings label.f{max-width:180px}
   .imgfield .preview{aspect-ratio:1/1;border-radius:10px;border:2px dashed var(--rule);background:var(--mist) center/cover no-repeat;display:grid;place-items:center;color:#5a6a80;font-size:.88rem;text-align:center;padding:10px;position:relative;overflow:hidden}
   .imgfield.wide .preview{aspect-ratio:16/9}
   .imgfield .preview.has{border-style:solid;color:transparent}
@@ -111,6 +119,7 @@
     .bar img{height:36px}
     #saveBtn{padding:9px 16px}
     .two,.with-photo{grid-template-columns:1fr}
+    .btnrow{grid-template-columns:1fr}
     .with-photo .imgfield{max-width:240px}
     main h2{font-size:2.1rem}
   }
@@ -174,10 +183,15 @@ const DEFAULTS = {
   bus: "130Ş ve 16S hatları yakından geçer",
   mapQuery: "Kamil Eren Tennis Academy, Dörtler Sk., Maltepe, İstanbul",
   slides: [
-    { title: "Maltepe'de tenis öğrenin", text: "Çocuklar ve yetişkinler için grup dersleri ve özel ders. Raketi ilk kez tutacaksanız da, oyununuzu geliştirmek istiyorsanız da size uygun bir saat var.", image: null },
-    { title: "Çocuklar oyunla öğrenir", text: "Küçük kortlar, yumuşak toplar ve yaşa göre ayrılmış gruplar. Koordinasyon, denge ve takım içinde oynamayı kortta kazanırlar.", image: null },
-    { title: "Beş antrenör, size uygun saat", text: "Akşam ve hafta sonu dahil geniş ders saatleri. Formu doldurun, deneme dersinizi WhatsApp'tan birlikte planlayalım.", image: null }
+    { title: "Maltepe'de tenis öğrenin", text: "Çocuklar ve yetişkinler için grup dersleri ve özel ders. Raketi ilk kez tutacaksanız da, oyununuzu geliştirmek istiyorsanız da size uygun bir saat var.", image: null, showText: true,
+      buttons: [{ label: "Deneme dersi için arayın", link: "tel", url: "" }, { label: "WhatsApp'tan yazın", link: "whatsapp", url: "" }] },
+    { title: "Çocuklar oyunla öğrenir", text: "Küçük kortlar, yumuşak toplar ve yaşa göre ayrılmış gruplar. Koordinasyon, denge ve takım içinde oynamayı kortta kazanırlar.", image: null, showText: true,
+      buttons: [{ label: "Çocuk gruplarını inceleyin", link: "#programlar", url: "" }] },
+    { title: "Beş antrenör, size uygun saat", text: "Akşam ve hafta sonu dahil geniş ders saatleri. Formu doldurun, deneme dersinizi WhatsApp'tan birlikte planlayalım.", image: null, showText: true,
+      buttons: [{ label: "Deneme dersi isteyin", link: "#deneme", url: "" }, { label: "Programları inceleyin", link: "#programlar", url: "" }] }
   ],
+  slideInterval: 6,
+  slideAutoplay: true,
   programsIntro: "İlk görüşmede yaşınıza, seviyenize ve hedefinize bakıp sizi doğru gruba yerleştiriyoruz. Gruplar küçük tutulur, böylece hoca her öğrenciyle tek tek ilgilenir.",
   programs: [
     { title: "Çocuklar", who: "4–14 yaş", text: "Küçük kortlarda, yumuşak toplarla başlayıp oyunla öğrenilen dersler. Koordinasyon, denge ve takım içinde oynamayı da kazandırır.", bullets: ["Yaşa göre ayrılmış gruplar", "Hafta içi okul sonrası ve hafta sonu", "Turnuvaya hazırlanmak isteyenlere ek antrenman"] },
@@ -404,7 +418,7 @@ async function openApp(){
   if (stored) for (const k of Object.keys(base)) if (stored[k] !== undefined) base[k] = stored[k];
   // Pano her zaman 3 slayt
   while (base.slides.length < 3) base.slides.push(clone(DEFAULTS.slides[base.slides.length]));
-  base.slides = base.slides.slice(0, 3);
+  base.slides = base.slides.slice(0, 3).map((sl, k) => Object.assign(clone(DEFAULTS.slides[k]), sl));
   C = base; SAVED_JSON = stored ? JSON.stringify(C) : '';   // ilk kez: kaydedilmemiş say
   INITIAL_IDS = referencedIds(stored || C);
   try { Object.assign(IMG, await B.loadImages([...INITIAL_IDS])); } catch (e) {}
@@ -478,10 +492,31 @@ const VIEWS = {
         <label class="btn btn-ghost btn-small" style="cursor:pointer">Yedeği yükle<input type="file" id="importFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label>
       </div></div>`,
 
-  slides: () => `<h2>Kayar pano</h2><p class="help">Sitenin en üstünde dönen üç slayt. Fotoğraf eklemezseniz kort çizimi görünür. Yatay ve aydınlık fotoğraflar en iyi sonucu verir; yazının okunması için fotoğrafın üstüne koyu bir geçiş eklenir.</p>
-    ${C.slides.map((s, i) => `<div class="card"><div class="card-head"><h3>${i + 1}. slayt</h3></div>
+  slides: () => {
+    const LINKS = [['tel', 'Telefonla ara'], ['whatsapp', 'WhatsApp\'tan yaz'], ['#deneme', 'Deneme dersi formu'], ['#programlar', 'Programlar bölümü'],
+      ['#duyurular', 'Duyurular bölümü'], ['#sss', 'Sık sorulan sorular'], ['#ulasim', 'Ulaşım / harita'], ['custom', 'Başka bir adres (link)']];
+    const btnRow = (i, j, btn) => `<div class="btnrow">
+        <label class="f">${j === 0 ? 'Ana düğme' : 'İkinci düğme'} yazısı<input type="text" data-path="slides.${i}.buttons.${j}.label" value="${esc(btn.label)}"></label>
+        <label class="f">Tıklanınca<select data-path="slides.${i}.buttons.${j}.link">${LINKS.map(([v, t]) => `<option value="${v}" ${btn.link === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <button type="button" class="icon-btn danger" title="Düğmeyi kaldır" aria-label="Düğmeyi kaldır" data-btn-remove="${i}" data-j="${j}">✕</button>
+        ${btn.link === 'custom' ? `<label class="f url">Adres <small>https://… ile başlamalı</small><input type="text" data-path="slides.${i}.buttons.${j}.url" value="${esc(btn.url || '')}" placeholder="https://"></label>` : ''}
+      </div>`;
+    return `<h2>Kayar pano</h2><p class="help">Sitenin en üstünde dönen üç slayt. Fotoğraf eklemezseniz kort çizimi görünür. Sadece fotoğraf göstermek için "Yazıyı göster" işaretini kaldırın ve düğmeleri silin.</p>
+    <div class="card"><div class="slide-settings">
+      <label class="check"><input type="checkbox" data-bool="slideAutoplay" ${C.slideAutoplay !== false ? 'checked' : ''}> Slaytlar kendiliğinden geçsin</label>
+      <label class="f">Her slaytın süresi <small>saniye</small><input type="number" min="2" max="60" step="1" data-num="slideInterval" value="${esc(C.slideInterval || 6)}" ${C.slideAutoplay === false ? 'disabled' : ''}></label>
+    </div></div>
+    ${C.slides.map((sl, i) => `<div class="card"><div class="card-head"><h3>${i + 1}. slayt</h3></div>
       <div class="with-photo">${T.img(`slides.${i}.image`, 'slides', 'Arka plan fotoğrafı yok', true)}
-      <div class="fields">${T.text(`slides.${i}.title`, 'Başlık', 'kısa tutun, 3–5 kelime')}${T.area(`slides.${i}.text`, 'Açıklama')}</div></div></div>`).join('')}`,
+      <div class="fields">
+        <label class="check"><input type="checkbox" data-bool="slides.${i}.showText" ${sl.showText !== false ? 'checked' : ''}> Yazıyı göster</label>
+        ${sl.showText !== false ? T.text(`slides.${i}.title`, 'Başlık', 'kısa tutun, 3–5 kelime') + T.area(`slides.${i}.text`, 'Açıklama') : ''}
+        <div class="fields" style="gap:10px"><b style="font-size:.92rem">Düğmeler</b>
+          ${(sl.buttons || []).map((btn, j) => btnRow(i, j, btn)).join('') || '<p class="help" style="margin:0">Bu slaytta düğme yok.</p>'}
+          ${(sl.buttons || []).length < 2 ? `<div><button type="button" class="btn btn-ghost btn-small" data-btn-add="${i}">Düğme ekle</button></div>` : ''}
+        </div>
+      </div></div></div>`).join('')}`;
+  },
 
   programs: () => `<h2>Programlar</h2>
     <div class="card fields">${T.area('programsIntro', 'Bölümün giriş yazısı')}</div>
@@ -542,8 +577,15 @@ function render(){
 document.querySelectorAll('.side button').forEach(b => b.onclick = () => { TAB = b.dataset.tab; render(); $('#panel').scrollIntoView({ block: 'start' }); window.scrollTo({ top: 0 }); });
 
 /* Metin alanları */
+$('#panel').addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.bool) { setPath(C, t.dataset.bool, t.checked); markDirty(); render(); }
+  else if (t.tagName === 'SELECT' && t.dataset.path) { setPath(C, t.dataset.path, t.value); markDirty(); render(); }
+});
 $('#panel').addEventListener('input', e => {
   const t = e.target;
+  if (t.dataset.num) { const v = Math.round(+t.value); if (v >= 2 && v <= 60) { setPath(C, t.dataset.num, v); markDirty(); } return; }
+  if (t.tagName === 'SELECT') return;
   if (t.dataset.path) {
     setPath(C, t.dataset.path, t.value); markDirty();
     const m = t.dataset.path.match(/^announcements\.(\d+)\.(title|date)$/);
@@ -572,6 +614,8 @@ $('#panel').addEventListener('change', async e => {
 /* Düğmeler */
 $('#panel').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.btnAdd !== undefined) { const sl = C.slides[+b.dataset.btnAdd]; sl.buttons = sl.buttons || []; sl.buttons.push({ label: '', link: '#deneme', url: '' }); markDirty(); render(); return; }
+  if (b.dataset.btnRemove !== undefined) { C.slides[+b.dataset.btnRemove].buttons.splice(+b.dataset.j, 1); markDirty(); render(); return; }
   if (b.hasAttribute('data-img-remove')) { setPath(C, b.closest('.imgfield').dataset.imgPath, null); markDirty(); render(); return; }
   if (b.dataset.add) {
     const l = b.dataset.add;
