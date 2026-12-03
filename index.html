@@ -193,6 +193,20 @@
   footer{background:var(--ink);color:#c9d4e3;padding:36px 0;font-size:.92rem}
   footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 
+  /* Sağ altta WhatsApp düğmesi */
+  .wa-float{position:fixed;right:24px;bottom:24px;z-index:15;width:60px;height:60px;border-radius:50%;background:#25D366;color:#fff;display:grid;place-items:center;text-decoration:none;box-shadow:0 10px 26px rgba(20,35,58,.32);transition:transform .18s ease,box-shadow .18s ease}
+  .wa-float:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 14px 30px rgba(20,35,58,.38)}
+  .wa-float:active{transform:scale(.95)}
+  .wa-float:focus-visible{outline:3px solid var(--ball);outline-offset:4px}
+  .wa-tip{position:absolute;right:72px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:var(--line);font-size:.88rem;font-weight:600;padding:7px 12px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s}
+  .wa-float:hover .wa-tip,.wa-float:focus-visible .wa-tip{opacity:1}
+  @media (prefers-reduced-motion:no-preference){
+    .wa-float{animation:wa-in .45s cubic-bezier(.3,1.4,.5,1) 1.2s backwards}
+    @keyframes wa-in{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+  }
+  /* Panonun okları düğmenin altında kalmasın */
+  @media (max-width:1310px){ .arrows{margin-right:76px} }
+
   /* Mobilde sabit arama düğmesi */
   .sticky-call{display:none}
 
@@ -229,7 +243,10 @@
     section{padding:80px 0}
     .row2{grid-template-columns:1fr}
     .book form{padding:24px}
-    .sticky-call{display:flex;transform:translateY(140%);transition:transform .3s ease;position:fixed;left:16px;right:16px;bottom:16px;z-index:10;justify-content:center;box-shadow:0 8px 24px rgba(20,35,58,.35)}
+    .wa-float{right:16px;bottom:16px;width:54px;height:54px}
+    .wa-tip{display:none}
+    .arrows{margin-right:66px}
+    .sticky-call{right:84px!important;display:flex;transform:translateY(140%);transition:transform .3s ease;position:fixed;left:16px;right:16px;bottom:16px;z-index:10;justify-content:center;box-shadow:0 8px 24px rgba(20,35,58,.35)}
     footer{padding-bottom:96px}
   }
 </style>
@@ -530,6 +547,11 @@
 </footer>
 
 <a class="btn btn-ball sticky-call" href="tel:+905322069057">Hemen arayın</a>
+
+<a class="wa-float" href="https://wa.me/905322069057?text=Merhaba%2C%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın">
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.6 3 15.6c0 2.5.8 4.9 2.1 6.9L3.6 28.4a.6.6 0 0 0 .8.7l6.1-1.9c1.7.8 3.6 1.3 5.5 1.3 7.2 0 13-5.6 13-12.6S23.2 3 16 3Zm0 2.4c5.9 0 10.6 4.6 10.6 10.2S21.9 25.8 16 25.8c-1.8 0-3.5-.4-5-1.2a1.2 1.2 0 0 0-.9-.1l-3.6 1.1 1-3.4a1.2 1.2 0 0 0-.2-1c-1.2-1.7-1.9-3.6-1.9-5.6C5.4 10 10.1 5.4 16 5.4Zm-4.3 4.7c-.3 0-.8.1-1.2.6-.4.4-1.5 1.4-1.5 3.5s1.5 4 1.7 4.3c.2.3 3 4.6 7.3 6.3 3.6 1.4 4.3 1.1 5.1 1 .8-.1 2.5-1 2.8-2 .4-1 .4-1.8.3-2-.1-.2-.4-.3-.8-.5l-2.8-1.4c-.4-.2-.7-.2-1 .2l-1.3 1.6c-.2.3-.5.3-.9.1-.4-.2-1.7-.6-3.2-2-1.2-1-2-2.3-2.2-2.7-.2-.4 0-.6.2-.8l.6-.7c.2-.2.3-.4.4-.7.1-.3 0-.5 0-.7l-1.3-3.1c-.3-.8-.7-.8-1-.8h-.9Z"/></svg>
+  <span class="wa-tip">WhatsApp'tan yazın</span>
+</a>
 
 <script>
 (function(){
