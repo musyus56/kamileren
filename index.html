@@ -134,6 +134,9 @@
   .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;color:var(--line);font-size:.92rem;font-weight:600;background:linear-gradient(transparent,rgba(20,35,58,.8))}
   .slide-photo{position:absolute;inset:0;background-size:cover;background-position:center;z-index:1}
   .slide-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,35,58,.86),rgba(20,35,58,.5) 55%,rgba(20,35,58,.18))}
+  .slide.no-text .slide-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .slide.no-text .slide-photo::after{background:linear-gradient(transparent 55%,rgba(20,35,58,.55))}
+  .slide.no-text svg.court rect[fill="url(#shade)"]{opacity:.35}
   .slide.has-photo .ball-path,.slide.has-photo .ball-shadow-path{display:none}
 
   /* İlk ders: gerçekten sıralı bir süreç */
@@ -533,7 +536,7 @@
   /* Kayar pano */
   var hero=document.getElementById('anasayfa'), track=document.getElementById('track');
   var slides=[].slice.call(track.children), dots=[].slice.call(hero.querySelectorAll('.dots button'));
-  var i=0, timer=null, DUR=6000;
+  var i=0, timer=null, DUR=6000, AUTO=true;
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   hero.style.setProperty('--dur',DUR+'ms');
   if(reduce) hero.classList.add('still');
@@ -543,7 +546,12 @@
     slides.forEach(function(s,k){var on=k===i; s.setAttribute('aria-hidden',!on); if(on) s.removeAttribute('inert'); else s.setAttribute('inert','');});
     dots.forEach(function(d,k){d.setAttribute('aria-selected',k===i); var c=d.cloneNode(true); d.parentNode.replaceChild(c,d); dots[k]=c; c.addEventListener('click',function(){go(k);restart();});});
   }
-  function restart(){ clearInterval(timer); if(!reduce && !hero.classList.contains('paused') && (typeof heroVisible==='undefined'||heroVisible) && !document.hidden){ go(i); timer=setInterval(function(){go(i+1)},DUR); } }
+  function restart(){ clearInterval(timer); if(AUTO && !reduce && !hero.classList.contains('paused') && (typeof heroVisible==='undefined'||heroVisible) && !document.hidden){ go(i); timer=setInterval(function(){go(i+1)},DUR); } }
+  /* Panelden gelen ayarlar: slayt süresi (sn) ve otomatik geçiş */
+  window.KE_SLIDER={ set:function(sec,auto){
+    if(sec>=2 && sec<=60){ DUR=Math.round(sec*1000); hero.style.setProperty('--dur',DUR+'ms'); }
+    AUTO=auto!==false; hero.classList.toggle('still', reduce || !AUTO); restart();
+  }};
   document.getElementById('prev').addEventListener('click',function(){go(i-1);restart();});
   document.getElementById('next').addEventListener('click',function(){go(i+1);restart();});
   /* Pano ekranda görünürken döner; ekrandan çıkınca durur.
@@ -638,6 +646,14 @@
       });
   }
 
+  function slideLink(b,c){
+    if(!b) return '';
+    var d=waDigits(c.phone||'0532 206 90 57');
+    if(b.link==='tel') return 'tel:+'+d;
+    if(b.link==='whatsapp') return 'https://wa.me/'+d+'?text='+encodeURIComponent('Merhaba, deneme dersi hakkında bilgi almak istiyorum.');
+    if(b.link==='custom'){ var u=String(b.url||'').trim(); return /^(https?:\/\/|tel:|mailto:|#)/i.test(u)?u:''; }
+    return /^#[a-z]+$/.test(b.link||'')?b.link:'';
+  }
   function apply(c){
     var imgs=[];
     if(c.phone){
@@ -655,12 +671,22 @@
     }
 
     // Kayar pano
+    if(window.KE_SLIDER) KE_SLIDER.set(+c.slideInterval||6, c.slideAutoplay!==false);
     var slides=document.querySelectorAll('#track .slide');
     (c.slides||[]).forEach(function(s,k){
       var el=slides[k]; if(!el) return;
       var h=el.querySelector('h1,h2'), p=el.querySelector('.lead');
       if(s.title) h.textContent=s.title;
       if(s.text) p.textContent=s.text;
+      h.classList.add('slide-text'); p.classList.add('slide-text');
+      if(s.showText===false) el.classList.add('no-text');
+      if(Array.isArray(s.buttons)){
+        var box=el.querySelector('.actions');
+        var btns=s.buttons.map(function(b,n){ var href=slideLink(b,c); if(!b || !b.label || !href) return '';
+          var ext=/^https?:/.test(href);
+          return '<a class="btn '+(n===0?'btn-ball':'btn-line')+'" href="'+esc(href)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+esc(b.label)+'</a>'; }).join('');
+        if(btns) box.innerHTML=btns; else box.remove();
+      }
       if(s.image){ el.classList.add('has-photo'); var bg=document.createElement('div'); bg.className='slide-photo'; bg.setAttribute('data-img',s.image); el.insertBefore(bg,el.querySelector('.wrap')); imgs.push(s.image); }
     });
 
